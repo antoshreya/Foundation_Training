@@ -1,0 +1,55 @@
+
+
+BEGIN TRANSACTION
+
+DECLARE @Stock2 INT
+
+SELECT @Stock2 = Stock
+FROM Products
+WHERE ProductID = 1
+
+UPDATE Products
+SET Stock = @Stock2 - 3
+WHERE ProductID = 1
+
+COMMIT TRANSACTION
+
+SELECT * FROM Products
+WHERE ProductID = 1
+
+
+-- prevent it using SERIALIZABLE
+
+SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+
+BEGIN TRANSACTION;
+
+UPDATE Products
+SET Stock = Stock - 3
+WHERE ProductID = 1
+
+COMMIT TRANSACTION
+
+SELECT * FROM Products
+WHERE ProductID = 1
+
+
+-- 5) read commit and snapshot
+
+-- snapshot
+SET TRANSACTION ISOLATION LEVEL SNAPSHOT
+
+BEGIN TRANSACTION
+
+SELECT Stock
+FROM Products
+WHERE ProductID = 1
+
+COMMIT TRANSACTION  
+
+-- read commit 
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+
+SELECT Stock
+FROM Products
+WHERE ProductID = 1
